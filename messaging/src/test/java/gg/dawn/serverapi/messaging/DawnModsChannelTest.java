@@ -40,6 +40,7 @@ class DawnModsChannelTest {
     assertEquals(Collections.singletonList("freecam"), result.off);
     assertEquals("core", result.refused.get("fabric-api"));
     assertEquals(Collections.singletonList("fabric-api"), result.stillOn());
+    assertFalse(result.retryLater());
   }
 
   @Test
@@ -72,6 +73,21 @@ class DawnModsChannelTest {
     assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList("Freecam")));
     assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList("x")));
     assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList((String) null)));
+  }
+
+  @Test
+  void aModThatWasMidChangeIsWorthRetrying() {
+    SimpleMessageBuffer out = header(1);
+    out.writeVarInt(3);
+    out.writeVarInt(0);
+    out.writeVarInt(1);
+    out.writeUtf("freecam");
+    out.writeUtf(DawnModsChannel.CHANGED);
+
+    DawnModsChannel.Result result =
+        assertInstanceOf(DawnModsChannel.Result.class, DawnModsChannel.read(out.toByteArray()));
+    assertTrue(result.retryLater());
+    assertEquals(Collections.singletonList("freecam"), result.stillOn());
   }
 
   @Test

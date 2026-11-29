@@ -28,6 +28,8 @@ has a codec for them, `gg.dawn.serverapi.messaging.DawnModsChannel`, from Server
 public final class ForbiddenMods implements PluginMessageListener {
   private static final List<String> FORBIDDEN = Arrays.asList("freecam", "xaerominimap");
   private final Plugin plugin;
+  private final Map<UUID, Integer> latest = new HashMap<>();
+  private final Set<UUID> retried = new HashSet<>();
 
   public ForbiddenMods(Plugin plugin) {
     this.plugin = plugin;
@@ -39,13 +41,27 @@ public final class ForbiddenMods implements PluginMessageListener {
   public void onPluginMessageReceived(String channel, Player player, byte[] message) {
     DawnModsChannel.Message read = DawnModsChannel.read(message);
     if (read instanceof DawnModsChannel.ModList) {
-      player.sendPluginMessage(plugin, DawnModsChannel.CHANNEL, DawnModsChannel.disable(1, FORBIDDEN));
+      retried.remove(player.getUniqueId());
+      send(player);
     } else if (read instanceof DawnModsChannel.Result) {
-      List<String> stillOn = ((DawnModsChannel.Result) read).stillOn();
+      DawnModsChannel.Result result = (DawnModsChannel.Result) read;
+      if (!Integer.valueOf(result.requestId).equals(latest.get(player.getUniqueId()))) {
+        return;
+      }
+      if (result.retryLater() && retried.add(player.getUniqueId())) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> send(player), 100L);
+        return;
+      }
+      List<String> stillOn = result.stillOn();
       if (!stillOn.isEmpty()) {
         player.kickPlayer("Please remove " + String.join(", ", stillOn));
       }
     }
+  }
+
+  private void send(Player player) {
+    int requestId = latest.merge(player.getUniqueId(), 1, Integer::sum);
+    player.sendPluginMessage(plugin, DawnModsChannel.CHANNEL, DawnModsChannel.disable(requestId, FORBIDDEN));
   }
 }
 ```
@@ -67,7 +83,7 @@ still running. Refusal reasons include:
 - `needed`: other running mods need it. Name them too.
 - `unavailable`: the player has the mod, but this client can't turn mods off.
 - `failed`: Dawn tried and rolled back.
-- `changed`: the mod was in the middle of another change, such as coming back on after the previous server. This is temporary, so send `disable` again a few seconds later before kicking.
+- `changed`: the mod was in the middle of another change, such as coming back on after the previous server. This is temporary: `Result.retryLater()` is true, so send `disable` again a few seconds later before kicking, as the example does.
 
 Dawn may add more reasons, so treat any reason you don't know as a refusal.
 

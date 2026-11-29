@@ -22,6 +22,8 @@ public final class DawnModsChannel {
   public static final int VERSION = 1;
   /** Refusal reason: the client doesn't have that mod. */
   public static final String ABSENT = "absent";
+  /** Refusal reason: the mod was in the middle of another change. Send {@code disable} again a few seconds later. */
+  public static final String CHANGED = "changed";
   public static final int MAX_IDS = 256;
   public static final int MAX_TEXT = 64;
 
@@ -186,6 +188,11 @@ public final class DawnModsChannel {
         }
       }
       return on;
+    }
+
+    /** Whether a mod was refused only for being mid-change, so the same request is worth sending again. */
+    public boolean retryLater() {
+      return this.refused.containsValue(CHANGED);
     }
   }
 }
