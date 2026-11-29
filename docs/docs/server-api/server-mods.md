@@ -67,6 +67,7 @@ still running. Refusal reasons include:
 - `needed`: other running mods need it. Name them too.
 - `unavailable`: the player has the mod, but this client can't turn mods off.
 - `failed`: Dawn tried and rolled back.
+- `changed`: the mod was in the middle of another change, such as coming back on after the previous server. This is temporary, so send `disable` again a few seconds later before kicking.
 
 Dawn may add more reasons, so treat any reason you don't know as a refusal.
 
