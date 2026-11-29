@@ -168,7 +168,7 @@ public final class DawnModsChannel {
       this.refused = refused;
     }
 
-    /** The asked-for mods the client has and still runs: kick when one of them is forbidden. */
+    /** The asked-for mods the client has and still runs. */
     @NotNull
     public List<String> stillOn() {
       List<String> on = new ArrayList<>();

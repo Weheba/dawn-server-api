@@ -39,7 +39,6 @@ public final class ForbiddenMods implements PluginMessageListener {
   public void onPluginMessageReceived(String channel, Player player, byte[] message) {
     DawnModsChannel.Message read = DawnModsChannel.read(message);
     if (read instanceof DawnModsChannel.ModList) {
-      // Sent once both sides have registered the channel, so the client can receive the request now.
       player.sendPluginMessage(plugin, DawnModsChannel.CHANNEL, DawnModsChannel.disable(1, FORBIDDEN));
     } else if (read instanceof DawnModsChannel.Result) {
       List<String> stillOn = ((DawnModsChannel.Result) read).stillOn();
