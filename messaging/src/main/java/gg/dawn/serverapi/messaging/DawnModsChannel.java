@@ -53,7 +53,7 @@ public final class DawnModsChannel {
       throw new IllegalArgumentException("at most " + MAX_IDS + " mod ids");
     }
     for (String id : modIds) {
-      if (!MOD_ID.matcher(id).matches()) {
+      if (id == null || !MOD_ID.matcher(id).matches()) {
         throw new IllegalArgumentException("not a mod id: " + id);
       }
     }
