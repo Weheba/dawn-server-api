@@ -85,7 +85,7 @@ public final class DawnModsChannel {
     }
     if (type == MODS) {
       int flags = in.readByte();
-      int count = in.readVarInt();
+      int count = count(in);
       List<Mod> mods = new ArrayList<>();
       for (int i = 0; i < count; i++) {
         String id = in.readUtf(MAX_TEXT);
@@ -96,12 +96,12 @@ public final class DawnModsChannel {
     }
     if (type == RESULT) {
       int requestId = in.readVarInt();
-      int offCount = in.readVarInt();
+      int offCount = count(in);
       List<String> off = new ArrayList<>();
       for (int i = 0; i < offCount; i++) {
         off.add(in.readUtf(MAX_TEXT));
       }
-      int refusedCount = in.readVarInt();
+      int refusedCount = count(in);
       Map<String, String> refused = new LinkedHashMap<>();
       for (int i = 0; i < refusedCount; i++) {
         refused.put(in.readUtf(MAX_TEXT), in.readUtf(MAX_TEXT));
@@ -109,6 +109,14 @@ public final class DawnModsChannel {
       return new Result(requestId, Collections.unmodifiableList(off), Collections.unmodifiableMap(refused));
     }
     return null;
+  }
+
+  private static int count(SimpleMessageBuffer in) {
+    int count = in.readVarInt();
+    if (count < 0) {
+      throw new IllegalArgumentException("negative count " + count);
+    }
+    return count;
   }
 
   private static SimpleMessageBuffer header(byte type) {

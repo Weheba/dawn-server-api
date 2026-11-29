@@ -22,7 +22,7 @@ This is separate from the `FeatherPlayer` mod methods on the [Mods](./mods.md) p
 ## Channel
 
 Messages go over the plugin channel `dawn:mods`, without the Dawn server API's own envelope. The `messaging` artifact
-has a codec for them, `gg.dawn.serverapi.messaging.DawnModsChannel`.
+has a codec for them, `gg.dawn.serverapi.messaging.DawnModsChannel`, from Server API `0.0.11`.
 
 ```java
 public final class ForbiddenMods implements PluginMessageListener {

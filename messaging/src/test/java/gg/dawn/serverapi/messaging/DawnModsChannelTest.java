@@ -71,6 +71,15 @@ class DawnModsChannelTest {
   void rejectsWhatIsNotAModId() {
     assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList("Freecam")));
     assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList("x")));
+    assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList((String) null)));
+  }
+
+  @Test
+  void aNegativeCountReadsAsNull() {
+    SimpleMessageBuffer out = header(1);
+    out.writeVarInt(1);
+    out.writeVarInt(-1);
+    assertNull(DawnModsChannel.read(out.toByteArray()));
   }
 
   private static SimpleMessageBuffer header(int type) {
