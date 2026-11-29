@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -17,8 +18,8 @@ class DawnModsChannelTest {
   void writesWhatTheClientReads() {
     assertArrayEquals(new byte[] {1, 0}, DawnModsChannel.query());
     assertArrayEquals(
-        new byte[] {1, 1, 7, 2, 4, 'a', 'b', 'c', 'd', 1, 'e'},
-        DawnModsChannel.disable(7, Arrays.asList("abcd", "e")));
+        new byte[] {1, 1, 7, 2, 4, 'a', 'b', 'c', 'd', 2, 'e', 'f'},
+        DawnModsChannel.disable(7, Arrays.asList("abcd", "ef")));
   }
 
   @Test
@@ -61,8 +62,15 @@ class DawnModsChannelTest {
   }
 
   @Test
-  void anUnknownVersionReadsAsNull() {
+  void anUnknownVersionOrATruncatedPayloadReadsAsNull() {
     assertNull(DawnModsChannel.read(new byte[] {2, 0}));
+    assertNull(DawnModsChannel.read(new byte[] {1, 1, 7, 3}));
+  }
+
+  @Test
+  void rejectsWhatIsNotAModId() {
+    assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList("Freecam")));
+    assertThrows(IllegalArgumentException.class, () -> DawnModsChannel.disable(1, Arrays.asList("x")));
   }
 
   private static SimpleMessageBuffer header(int type) {

@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,6 +29,7 @@ public final class DawnModsChannel {
   private static final byte DISABLE = 1;
   private static final byte MODS = 0;
   private static final byte RESULT = 1;
+  private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_-]{1,63}");
 
   private DawnModsChannel() {
     throw new AssertionError();
@@ -42,11 +44,18 @@ public final class DawnModsChannel {
   /**
    * Sets the mods the client keeps off while connected: an empty list turns them all back on. The client answers
    * with a {@link Result} carrying {@code requestId}.
+   *
+   * @throws IllegalArgumentException for more than {@link #MAX_IDS} ids, or one that isn't a Fabric mod id
    */
   @NotNull
   public static byte[] disable(int requestId, @NotNull Collection<String> modIds) {
     if (modIds.size() > MAX_IDS) {
       throw new IllegalArgumentException("at most " + MAX_IDS + " mod ids");
+    }
+    for (String id : modIds) {
+      if (!MOD_ID.matcher(id).matches()) {
+        throw new IllegalArgumentException("not a mod id: " + id);
+      }
     }
     SimpleMessageBuffer out = header(DISABLE);
     out.writeVarInt(requestId);
@@ -57,10 +66,18 @@ public final class DawnModsChannel {
     return out.toByteArray();
   }
 
-  /** A client message, or null for a version or type this library doesn't know. */
+  /** A client message, or null for a version or type this library doesn't know, or a malformed payload. */
   @Nullable
   public static Message read(@NotNull byte[] payload) {
-    SimpleMessageBuffer in = SimpleMessageBuffer.of(payload);
+    try {
+      return decode(SimpleMessageBuffer.of(payload));
+    } catch (RuntimeException malformed) {
+      return null;
+    }
+  }
+
+  @Nullable
+  private static Message decode(SimpleMessageBuffer in) {
     int version = in.readVarInt();
     byte type = in.readByte();
     if (version != VERSION) {

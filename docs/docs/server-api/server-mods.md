@@ -25,7 +25,7 @@ Messages go over the plugin channel `dawn:mods`, without the Dawn server API's o
 has a codec for them, `gg.dawn.serverapi.messaging.DawnModsChannel`.
 
 ```java
-public final class ForbiddenMods implements Listener, PluginMessageListener {
+public final class ForbiddenMods implements PluginMessageListener {
   private static final List<String> FORBIDDEN = Arrays.asList("freecam", "xaerominimap");
   private final Plugin plugin;
 
@@ -35,19 +35,17 @@ public final class ForbiddenMods implements Listener, PluginMessageListener {
     Bukkit.getMessenger().registerIncomingPluginChannel(plugin, DawnModsChannel.CHANNEL, this);
   }
 
-  @EventHandler
-  public void onJoin(PlayerJoinEvent event) {
-    Player player = event.getPlayer();
-    // Wait for the client to register the channel.
-    Bukkit.getScheduler().runTaskLater(plugin, () -> player.sendPluginMessage(plugin, DawnModsChannel.CHANNEL,
-        DawnModsChannel.disable(1, FORBIDDEN)), 20L);
-  }
-
   @Override
   public void onPluginMessageReceived(String channel, Player player, byte[] message) {
     DawnModsChannel.Message read = DawnModsChannel.read(message);
-    if (read instanceof DawnModsChannel.Result && !((DawnModsChannel.Result) read).stillOn().isEmpty()) {
-      player.kickPlayer("Please remove " + String.join(", ", ((DawnModsChannel.Result) read).stillOn()));
+    if (read instanceof DawnModsChannel.ModList) {
+      // Sent once both sides have registered the channel, so the client can receive the request now.
+      player.sendPluginMessage(plugin, DawnModsChannel.CHANNEL, DawnModsChannel.disable(1, FORBIDDEN));
+    } else if (read instanceof DawnModsChannel.Result) {
+      List<String> stillOn = ((DawnModsChannel.Result) read).stillOn();
+      if (!stillOn.isEmpty()) {
+        player.kickPlayer("Please remove " + String.join(", ", stillOn));
+      }
     }
   }
 }
@@ -62,12 +60,13 @@ public final class ForbiddenMods implements Listener, PluginMessageListener {
 | Client | `ModList` | Every loaded mod, with its version and whether it is off, off because of this server, or can never be turned off. The client also sends it when it joins an allowed server that registered the channel. |
 | Client | `Result` | Every id from the request, either in `off` or in `refused` with a reason. |
 
-`Result.stillOn()` lists the mods that were asked for and are still running. Refusal reasons include:
+Ids must be Fabric mod ids (`[a-z][a-z0-9_-]{1,63}`). `Result.stillOn()` lists the mods that were asked for and are
+still running. Refusal reasons include:
 
 - `absent`: the player doesn't have the mod.
 - `core`: Dawn, Fabric API, renderers and other mods that never turn off.
 - `needed`: other running mods need it. Name them too.
-- `unavailable`: this client can't turn mods off.
+- `unavailable`: the player has the mod, but this client can't turn mods off.
 - `failed`: Dawn tried and rolled back.
 
 Dawn may add more reasons, so treat any reason you don't know as a refusal.
