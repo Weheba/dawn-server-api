@@ -57,7 +57,7 @@ public final class ForbiddenMods implements PluginMessageListener {
 | Server | `DawnModsChannel.query()` | Asks for the client's mod list. The client answers with a `ModList`. |
 | Server | `DawnModsChannel.disable(requestId, ids)` | Sets the mods to keep off. A new list replaces the old one, and an empty list turns everything back on. The client answers with a `Result`. |
 | Client | `ModList` | Every loaded mod, with its version and whether it is off, off because of this server, or can never be turned off. The client also sends it when it joins an allowed server that registered the channel. |
-| Client | `Result` | Every id from the request, either in `off` or in `refused` with a reason. |
+| Client | `Result` | Echoes the `requestId`, and lists every id from the request, either in `off` or in `refused` with a reason. Requests are answered in order; if you send more than one, use a new `requestId` each time and act on the latest `Result`. |
 
 Ids must be Fabric mod ids (`[a-z][a-z0-9_-]{1,63}`). `Result.stillOn()` lists the mods that were asked for and are
 still running. Refusal reasons include:
