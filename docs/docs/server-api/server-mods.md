@@ -24,7 +24,7 @@ This is separate from the `FeatherPlayer` mod methods on the [Mods](./mods.md) p
 ## Requirements
 
 - **An approved server.** Dawn keeps an allowlist of approved server domains and checks the address the player connected to against it. Approval covers the domain and its subdomains. IP addresses never match, so players have to join through the approved domain.
-- **A supported client.** Dawn for Fabric on Minecraft 1.21.5 and newer. This is rolling out now: players need a Dawn build released after November 30, 2026. Players on an older build, another mod loader or an older Minecraft version don't answer on the channel, and nothing is turned off for them. While it rolls out, some clients answer with every mod refused as `unavailable`.
+- **A supported client.** Dawn for Fabric on Minecraft 1.21.5 and newer. This is rolling out now: players need a Dawn build released after November 30, 2026. Players on an older build, another mod loader or an older Minecraft version don't answer on the channel, and nothing is turned off for them. While it rolls out, some clients refuse every mod the player has as `unavailable`.
 
 ## What players see
 
