@@ -2,22 +2,35 @@
 id: server-mods
 title: Turning Off Client Mods
 sidebar_label: Turning Off Client Mods
-description: Turn off a player's Fabric mods while they are connected, on servers Dawn allows
-sidebar_position: 4
+description: Turn off a player's Fabric mods while they are connected. Only servers approved by Dawn can use this.
+sidebar_position: 3
 ---
 
 # Turning Off Client Mods
 
-A server that Dawn allows can turn off a player's Fabric mods for as long as the player stays connected. Dawn turns
-them off without a restart and turns them back on when the player leaves. Nothing changes in the player's profile.
-This works on Dawn for Fabric 1.21.5 and newer.
+:::warning Approved servers only
+This only works on servers that Dawn has approved. Right now only approved (whitelisted) servers can use it. On any
+other server Dawn ignores the `dawn:mods` channel: nothing is turned off, and your plugin gets no reply and no error.
 
-:::info
-Only servers on Dawn's allowlist can do this. Dawn checks the address the player connected to and ignores this
-channel on every other server. Contact Dawn to be added.
+To ask for access, contact the Dawn team in the [server owner Discord](https://discord.gg/rSgd23y7hm) with your
+server's address.
 :::
 
+An approved server can turn off a player's Fabric mods for as long as the player stays connected. Dawn turns them off
+without a restart and turns them back on when the player leaves. Nothing changes in the player's profile.
+
 This is separate from the `FeatherPlayer` mod methods on the [Mods](./mods.md) page, which manage Dawn's built-in mods.
+
+## Requirements
+
+- **An approved server.** Dawn keeps an allowlist of approved server domains and checks the address the player connected to against it. Approval covers the domain and its subdomains. IP addresses never match, so players have to join through the approved domain.
+- **A supported client.** Dawn for Fabric on Minecraft 1.21.5 and newer. This is rolling out now: players need a Dawn build released after November 30, 2026. Players on an older build, another mod loader or an older Minecraft version don't answer on the channel, and nothing is turned off for them. While it rolls out, some clients refuse every mod the player has as `unavailable`.
+
+## What players see
+
+- One notice when the mods go off, such as "play.example.com turned off 2 mods".
+- While the player is connected, those mods show as off and locked in the game's mod list.
+- The mods come back on when the player leaves the server.
 
 ## Channel
 
@@ -72,7 +85,7 @@ public final class ForbiddenMods implements PluginMessageListener {
 | --- | --- | --- |
 | Server | `DawnModsChannel.query()` | Asks for the client's mod list. The client answers with a `ModList`. |
 | Server | `DawnModsChannel.disable(requestId, ids)` | Sets the mods to keep off. A new list replaces the old one, and an empty list turns everything back on. The client answers with a `Result`. |
-| Client | `ModList` | Every loaded mod, with its version and whether it is off, off because of this server, or can never be turned off. The client also sends it when it joins an allowed server that registered the channel. |
+| Client | `ModList` | Every loaded mod, with its version and whether it is off, off because of this server, or can never be turned off. The client also sends it when it joins an approved server that registered the channel. |
 | Client | `Result` | Echoes the `requestId`, and lists every id from the request, either in `off` or in `refused` with a reason. Requests are answered in order; if you send more than one, use a new `requestId` each time and act on the latest `Result`. |
 
 Ids must be Fabric mod ids (`[a-z][a-z0-9_-]{1,63}`). `Result.stillOn()` lists the mods that were asked for and are
