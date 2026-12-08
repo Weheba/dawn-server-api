@@ -182,6 +182,45 @@ Dawn keeps a list of servers where mods are turned off for everyone, matched by 
 Since the November 15, 2026 client update, Frames no longer registers the `replaymod:restrict` plugin channel, so anti-cheats won't flag it as ReplayMod. Paper and Spigot only send plugin messages on registered channels, so a ReplayMod restrict plugin won't turn Frames off there. Use the Server API or the server list instead.
 :::
 
+## Turning Off Parts of the Client
+
+Some features of a mod can be turned off without blocking the whole mod. You turn them off the same way: block their slug with `blockMods`, and lift it with `unblockMods`. The block lasts until you lift it or the player disconnects. Clients that don't know a slug ignore it.
+
+| Slug            | What it turns off                                                                                  |
+|-----------------|----------------------------------------------------------------------------------------------------|
+| `core.cosmetics` | Every Dawn cosmetic on every player (cloaks, shields, emotes and the rest). Players see the vanilla look, with their Mojang cape and normal shield. |
+| `core.customPauseScreen` | Dawn's own pause screen and its "Dawn Pause Screen" button. Players always get the vanilla pause screen, whatever their setting. |
+| `core.hud` | Every Dawn HUD element. For servers that black the screen out with a vanilla core shader, which Dawn's own drawing ignores. |
+| `core.vanillaPauseButtons` | Dawn's icon buttons on the vanilla pause screen (Edit Dawn Mods, Server List, Frames, Profile Mods). They move to the top-left corner instead of sitting beside Options, or in the vanilla icon row on Minecraft 26.2 and newer. Block it if your resource pack restyles the pause screen and the icons would land on your art. |
+| `customChat.stackMessages` | Custom Chat's "Stack Messages", which folds repeated chat lines into one with a counter. Other chat features keep working. |
+| `tablist.logoLeft` | The Dawn logo before a player's name in the tab list. If blocked, it is drawn after the name instead. |
+
+For example, to hide cosmetics inside an anonymous area, block `core.cosmetics` when the player enters it and unblock it when they leave:
+
+```java
+Collection<FeatherMod> cosmetics = Collections.singletonList(new FeatherMod("core.cosmetics"));
+
+// Entering the area
+player.blockMods(cosmetics);
+
+// Leaving the area
+player.unblockMods(cosmetics);
+```
+
+Stack Messages is the same, once, when the player joins:
+
+```java
+FeatherAPI.getEventService().subscribe(PlayerHelloEvent.class, event ->
+    event.getPlayer().blockMods(Collections.singletonList(new FeatherMod("customChat.stackMessages")))
+);
+```
+
+These slugs are also accepted in the server list Dawn keeps (see [Without a plugin](#without-a-plugin)).
+
+:::info
+`core.cosmetics` hides cosmetics for everyone the player can see, not only their own, so a player in the area can't be recognized by their cosmetics. Skins and nicknames are not affected; use the `nickHider` mod for those.
+:::
+
 ## Reference
 
 ### Common Dawn Mods
